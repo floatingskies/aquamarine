@@ -11,6 +11,10 @@
 # akmod-wl and broadcom-wl are excluded for the same kind of reason: Terra's
 # build of the Broadcom driver (6.30.223.271-8) fails against the kernel the
 # image ships, while RPM Fusion's build of it succeeds.
+# akmods and kernel-surface are excluded because Terra's akmods is built for
+# their patched surface kernel: installing it drags kernel-surface-core into
+# the image, where its scriptlets cannot generate an initramfs and leave the
+# kernel without modules.dep. Fedora's akmods is used instead.
 
 [aquamarine-terra]
 name=Terra $releasever
@@ -21,7 +25,7 @@ repo_gpgcheck=0
 metadata_expire=6h
 countme=1
 priority=80
-excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl
+excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl,akmods,kernel-surface*
 
 [aquamarine-terra-mesa]
 name=Terra $releasever (Mesa)
@@ -32,7 +36,7 @@ repo_gpgcheck=0
 metadata_expire=6h
 countme=1
 priority=80
-excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl
+excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl,akmods,kernel-surface*
 
 [aquamarine-terra-nvidia]
 name=Terra $releasever (NVIDIA)
@@ -43,7 +47,7 @@ repo_gpgcheck=0
 metadata_expire=6h
 countme=1
 priority=80
-excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl
+excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl,akmods,kernel-surface*
 
 [aquamarine-terra-extras]
 name=Terra $releasever (Extras)
@@ -54,7 +58,7 @@ repo_gpgcheck=0
 metadata_expire=6h
 countme=1
 priority=150
-excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl
+excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl,akmods,kernel-surface*
 
 [aquamarine-ultramarine]
 name=Ultramarine $releasever
@@ -65,4 +69,4 @@ repo_gpgcheck=0
 metadata_expire=6h
 countme=1
 priority=70
-excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl
+excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl,akmods,kernel-surface*
