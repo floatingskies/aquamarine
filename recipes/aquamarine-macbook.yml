@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+name: aquamarine-macbook
+description: Aquamarine Linux GNOME edition for MacBook Air (2012-2017), with the Broadcom Wi-Fi and FaceTime HD camera drivers from RPM Fusion.
+
+base-image: ghcr.io/blue-build/base-images/fedora-silverblue
+image-version: 44
+platforms:
+  - linux/amd64
+
+modules:
+  - from-file: common.yml
+  - from-file: features/gnome.yml
+
+  # akmod-wl is not part of Universal Blue's akmods collection, so the Broadcom
+  # modules are compiled here against the kernel the image ships.
+  - from-file: features/macbook.yml
+
+  - type: signing

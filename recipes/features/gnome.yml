@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://schema.blue-build.org/module-stage-list-v1.json
+# The GNOME half shared by every Aquamarine GNOME image (plain, NVIDIA and
+# MacBook): Ultramarine's wallpapers and shell extensions, the gschema
+# overrides in files/gnome, and the GNOME apps Ultramarine ships as Flatpaks.
+modules:
+  - type: dnf
+    install:
+      skip-unavailable: true
+      packages:
+        - ultramarine-backgrounds-gnome
+        - gnome-shell-extension-appindicator
+        - gnome-shell-extension-appmenu-is-back
+        - gnome-shell-extension-grand-theft-focus
+        - gnome-shell-extension-battery_time
+    remove:
+      packages:
+        - firefox
+        - firefox-langpacks
+
+  - type: files
+    files:
+      - source: gnome
+        destination: /
+
+  # Compile the gschema overrides we just copied.
+  - type: script
+    snippets:
+      - glib-compile-schemas /usr/share/glib-2.0/schemas
+
+  - type: default-flatpaks
+    configurations:
+      - notify: true
+        scope: system
+        install:
+          - org.gnome.Papers
+          - org.gnome.Showtime
+          - org.gnome.Decibels
+          - com.mattjakeman.ExtensionManager

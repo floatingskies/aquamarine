@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://schema.blue-build.org/module-stage-list-v1.json
+# The Plasma half shared by every Aquamarine Plasma image (plain, NVIDIA and
+# MacBook): Ultramarine's Plasma theme and KDE wallpapers, the
+# system76-scheduler KWin integration, the configs in files/plasma, and Haruna.
+modules:
+  - type: dnf
+    install:
+      skip-unavailable: true
+      packages:
+        - ultramarine-backgrounds-kde
+        - ultramarine-plasma-theme
+        - kwin-system76-scheduler-integration
+    remove:
+      packages:
+        - firefox
+        - firefox-langpacks
+
+  - type: files
+    files:
+      - source: plasma
+        destination: /
+
+  - type: default-flatpaks
+    configurations:
+      - notify: true
+        scope: system
+        install:
+          - org.kde.haruna

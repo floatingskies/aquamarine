@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://schema.blue-build.org/module-stage-list-v1.json
+# The MacBook Air piece shared by the GNOME and Plasma MacBook recipes.
+#
+# macbook-setup.sh builds the Broadcom Wi-Fi module and, when RPM Fusion has it
+# for the release, the FaceTime HD camera module, against the kernel the image
+# ships. The initramfs is regenerated afterwards so the modules and the
+# Aquamarine boot branding are in it.
+modules:
+  - type: script
+    scripts:
+      - macbook-setup.sh
+
+  - type: initramfs

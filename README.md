@@ -20,6 +20,8 @@ Aquamarine 44 follows Ultramarine 44 on Fedora 44.
 | `aquamarine-plasma-nvidia` | KDE Plasma | `.../fedora-kinoite-nvidia-open:44` | NVIDIA open, latest (Turing+) |
 | `aquamarine-plasma-nvidia-580` | KDE Plasma | `.../fedora-kinoite-nvidia:44` | NVIDIA 580 (Maxwell–Ada) |
 | `aquamarine-xfce` | XFCE | `winblues/vauxite:44` (Vauxite) | Mesa (AMD/Intel) |
+| `aquamarine-macbook` | GNOME | `.../fedora-silverblue:44` | Mesa + Broadcom Wi-Fi, FaceTime HD |
+| `aquamarine-plasma-macbook` | KDE Plasma | `.../fedora-kinoite:44` | Mesa + Broadcom Wi-Fi, FaceTime HD |
 
 Images are published under `ghcr.io/floatingskies/<image>`. The `latest` tag
 always moves to the newest build of the matching recipe; the Fedora version stays
@@ -37,6 +39,9 @@ pinned per recipe.
 - **Command line** — zsh as the default shell with Starship, fzf,
   zsh-autosuggestions, zsh-syntax-highlighting, fastfetch, btop, eza, bat,
   micro, ripgrep and fd-find.
+- **Homebrew** — Linuxbrew on every edition, pre-built in the image and copied to
+  `/home/linuxbrew` on first boot, with daily `brew update`/`brew upgrade` and no
+  analytics.
 - **Branding** — Aquamarine's logo in place of Fedora's: the `/usr/share/pixmaps`
   logos and GDM slot, the Plymouth spinner watermark, the `fedora-logos`
   vectors, the hicolor app and start-here icons, `/etc/favicon.png` and the
@@ -71,7 +76,8 @@ sudo systemctl reboot
 Replace `aquamarine` with `aquamarine-plasma`, `aquamarine-xfce`, or one of the
 `-nvidia`/`-nvidia-580` images. Pick the NVIDIA image that matches your GPU:
 `-nvidia` (nvidia-open) for Turing and newer, `-nvidia-580` for Maxwell through
-Ada.
+Ada. On a MacBook Air (2012–2017) use `aquamarine-macbook` or
+`aquamarine-plasma-macbook` instead.
 
 ## Verification
 
@@ -87,8 +93,13 @@ cosign verify --key cosign.pub ghcr.io/floatingskies/aquamarine:latest
 ## Notes
 
 - NVIDIA variants are not provided for the XFCE edition; Vauxite ships Mesa only.
-- `recipes/common.yml` is a module fragment, not a full recipe, so
-  `bluebuild validate` is meant to be run on the `aquamarine*.yml` recipes.
+- The MacBook variants are amd64-only builds for the MacBook Air (2012–2017):
+  they add the Broadcom Wi-Fi and FaceTime HD camera akmods from RPM Fusion and
+  the panel and suspend kernel arguments those machines need. There is no XFCE
+  or NVIDIA MacBook build.
+- `recipes/common.yml` and the fragments under `recipes/features/` are module
+  lists, not full recipes, so `bluebuild validate` is meant to be run on the
+  `aquamarine*.yml` recipes.
 
 ## Building
 
@@ -117,6 +128,7 @@ exceed GitHub's 2 GB limit.
 ```
 recipes/common.yml                 shared modules (repos, Ultramarine packages, tools)
 recipes/aquamarine*.yml            one recipe per edition and driver variant
+recipes/features/                  GNOME, Plasma and MacBook module fragments
 files/dnf/aquamarine.repo          Terra, Terra subrepos and Ultramarine repos
 files/system/usr/share/            branding: pixmaps, fedora-logos, Plymouth watermark, icons
 files/system/etc/                  release, issue, favicon, command line config

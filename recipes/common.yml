@@ -88,6 +88,29 @@ modules:
           - org.mozilla.firefox
           - io.missioncenter.MissionCenter
 
+  # Homebrew through Universal Blue's brew setup ("ublue-brew"), the same
+  # mechanism Bluefin and Bazzite use: a pre-built Homebrew is baked into
+  # /usr/share/homebrew and copied to /home/linuxbrew on first boot by
+  # brew-setup.service, so the read-only image never carries a writable prefix.
+  # Formulae cannot be installed at build time, because the prefix lives in a
+  # writable home; `brew install` works from the first login.
+  - type: brew
+    # Keep the brew repository and installed formulae current without hammering
+    # GitHub: once a day, a quarter of an hour after login, then on that cadence.
+    auto-update: true
+    update-interval: 1d
+    update-wait-after-boot: 15min
+    auto-upgrade: true
+    upgrade-interval: 1d
+    upgrade-wait-after-boot: 30min
+    # I/O-heavy formulae otherwise fail with "too many open files".
+    nofile-limits: true
+    # No Homebrew telemetry.
+    brew-analytics: false
+    # Take Homebrew straight from Homebrew's own installer. The alternative is
+    # Universal Blue's cached tarball, which lags behind upstream releases.
+    direct-pull: true
+
   # Branding, the command line defaults, and the dnf repo definitions. This
   # runs last so our logo and /etc files win over anything a package installs.
   - type: files
