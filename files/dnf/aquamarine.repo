@@ -5,12 +5,9 @@
 # Keys are imported by the recipe's dnf repos.keys list, so no gpgkey= lines are
 # needed here; $releasever resolves to the base image's Fedora version (44).
 #
-# zstd is excluded: dracut binds libzstd through ctypes and requires the exact
-# version it was built against (1.5.7 in Fedora 44), while Terra ships 1.6.0,
-# which makes every initramfs build fail with "incorrect library version".
-# akmod-wl and broadcom-wl are excluded for the same kind of reason: Terra's
-# build of the Broadcom driver (6.30.223.271-8) fails against the kernel the
-# image ships, while RPM Fusion's build of it succeeds.
+# akmod-wl and broadcom-wl are excluded: Terra's build of the Broadcom driver
+# (6.30.223.271-8) fails against the kernel the image ships, while RPM Fusion's
+# build of it succeeds.
 # akmods and kernel-surface are excluded because Terra's akmods is built for
 # their patched surface kernel: installing it drags kernel-surface-core into
 # the image, where its scriptlets cannot generate an initramfs and leave the
@@ -25,7 +22,7 @@ repo_gpgcheck=0
 metadata_expire=6h
 countme=1
 priority=80
-excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl,akmods,kernel-surface*
+excludepkgs=akmod-wl,broadcom-wl,akmods,kernel-surface*
 
 [aquamarine-terra-mesa]
 name=Terra $releasever (Mesa)
@@ -36,7 +33,7 @@ repo_gpgcheck=0
 metadata_expire=6h
 countme=1
 priority=80
-excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl,akmods,kernel-surface*
+excludepkgs=akmod-wl,broadcom-wl,akmods,kernel-surface*
 
 [aquamarine-terra-nvidia]
 name=Terra $releasever (NVIDIA)
@@ -47,7 +44,7 @@ repo_gpgcheck=0
 metadata_expire=6h
 countme=1
 priority=80
-excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl,akmods,kernel-surface*
+excludepkgs=akmod-wl,broadcom-wl,akmods,kernel-surface*
 
 [aquamarine-terra-extras]
 name=Terra $releasever (Extras)
@@ -58,7 +55,7 @@ repo_gpgcheck=0
 metadata_expire=6h
 countme=1
 priority=150
-excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl,akmods,kernel-surface*
+excludepkgs=akmod-wl,broadcom-wl,akmods,kernel-surface*
 
 [aquamarine-ultramarine]
 name=Ultramarine $releasever
@@ -69,4 +66,4 @@ repo_gpgcheck=0
 metadata_expire=6h
 countme=1
 priority=70
-excludepkgs=zstd,libzstd,libzstd-devel,akmod-wl,broadcom-wl,akmods,kernel-surface*
+excludepkgs=akmod-wl,broadcom-wl,akmods,kernel-surface*

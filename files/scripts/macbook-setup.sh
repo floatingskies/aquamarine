@@ -29,8 +29,11 @@ kernel_version="$(printf '%s\n' "${kernels[@]##*/}" | sort -V | tail -1)"
 # The modules are compiled against the headers of the kernel that ships in the
 # image, so the tooling has to be there before the akmods arrive.
 # kernel-devel-matched brings the devel package for the newest kernel, which is
-# the one the akmod is built against.
-dnf install -y akmods kmodtool kernel-devel-matched
+# the one the akmod is built against. zstd upgrades the CLI together with its
+# libzstd in one transaction: the base image pins the CLI to 1.5.7 while libzstd
+# moves to 1.6.0 from the updates, and the CLI refuses to run when the two do
+# not match, which breaks every initramfs that dracut builds.
+dnf install -y akmods kmodtool kernel-devel-matched zstd
 
 # bootc images carry OSTREE_VERSION in /etc/os-release, which makes the akmod
 # %post build the module through akmodsbuild as root. akmodsbuild refuses to run
