@@ -58,7 +58,9 @@ modules:
   # stock Fedora Mesa shipped by the base image.
   - type: dnf
     replace:
-      - from-repo: terra-mesa
+      # The Terra Mesa repository is called aquamarine-terra-mesa in
+      # files/dnf/aquamarine.repo; --from-repo needs that exact repo ID.
+      - from-repo: aquamarine-terra-mesa
         skip-unavailable: true
         packages:
           - mesa-dri-drivers
