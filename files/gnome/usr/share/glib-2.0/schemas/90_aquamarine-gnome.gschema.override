@@ -1,0 +1,15 @@
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/ultramarine-linux/44/Breakthrough-Light.png'
+picture-uri-dark='file:///usr/share/backgrounds/ultramarine-linux/44/Breakthrough-Dark.png'
+primary-color='#008b8b'
+
+[org.gnome.desktop.interface]
+accent-color='teal'
+show-battery-percentage=true
+
+[org.gnome.desktop.wm.preferences]
+button-layout=':minimize,maximize,close'
+
+[org.gnome.shell]
+enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'appmenu-is-back@fthx']
+favorite-apps=['org.mozilla.firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', 'org.gnome.Papers.desktop', 'org.gnome.Showtime.desktop', 'io.missioncenter.MissionCenter.desktop']

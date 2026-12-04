@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+name: aquamarine-xfce
+description: Aquamarine Linux XFCE edition, built on Vauxite (Fedora Atomic XFCE) with Ultramarine's themes and plugins.
+
+base-image: ghcr.io/winblues/vauxite
+image-version: 44
+
+modules:
+  - from-file: common.yml
+
+  # Ultramarine's XFCE look: Orchis themes, Papirus icons, the Whisker menu and
+  # docklike taskbar, and a light wallpaper.
+  - type: dnf
+    install:
+      skip-unavailable: true
+      packages:
+        - gtk3-theme-orchis
+        - gtk4-theme-orchis
+        - xfwm4-theme-orchis
+        - gtk-theme-orchis-common
+        - papirus-icon-theme
+        - xfce4-whiskermenu-plugin
+        - xfce4-docklike-plugin
+        - mugshot
+    remove:
+      packages:
+        - firefox
+        - firefox-langpacks
+
+  - type: signing

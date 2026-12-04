@@ -1,0 +1,38 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+name: aquamarine-plasma
+description: Aquamarine Linux — Ultramarine Linux's packages and defaults on an immutable Fedora Atomic Plasma base.
+
+base-image: ghcr.io/blue-build/base-images/fedora-kinoite
+image-version: 44
+
+modules:
+  - from-file: common.yml
+
+  # Ultramarine's Plasma configuration: theme, wallpapers and the
+  # system76-scheduler KWin script.
+  - type: dnf
+    install:
+      skip-unavailable: true
+      packages:
+        - ultramarine-backgrounds-kde
+        - ultramarine-plasma-theme
+        - kwin-system76-scheduler-integration
+    remove:
+      packages:
+        - firefox
+        - firefox-langpacks
+
+  - type: files
+    files:
+      - source: plasma
+        destination: /
+
+  - type: default-flatpaks
+    configurations:
+      - notify: true
+        scope: system
+        install:
+          - org.kde.haruna
+
+  - type: signing

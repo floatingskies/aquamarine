@@ -1,0 +1,96 @@
+---
+# Modules shared by every Aquamarine edition.
+#
+# Aquamarine takes Ultramarine Linux's packages and defaults (Terra, RPM Fusion,
+# wallpapers, zsh, KDE configs, Taidan, umcli) and applies them on top of an
+# immutable Fedora Atomic base built with BlueBuild.
+#
+# Keep edition-specific modules (GNOME extensions, Plasma tooling, XFCE themes)
+# in the respective recipe so each image stays lean.
+
+modules:
+  # Terra (Fyra Labs), Terra Mesa/NVIDIA/Extras and Ultramarine repositories,
+  # plus the full RPM Fusion set (free, nonfree and tainted).
+  - type: dnf
+    repos:
+      files:
+        - aquamarine.repo
+      keys:
+        - https://repos.fyralabs.com/terra44/key.asc
+        - https://repos.fyralabs.com/terra44-mesa/key.asc
+        - https://repos.fyralabs.com/terra44-nvidia/key.asc
+        - https://repos.fyralabs.com/terra44-extras/key.asc
+        - https://repos.fyralabs.com/um44/key.asc
+      nonfree: rpmfusion
+    install:
+      skip-unavailable: true
+      packages:
+        # Ultramarine defaults
+        - ultramarine-backgrounds-common
+        - ultramarine-system-configs-core
+        - ultramarine-system-configs-desktop
+        - ultramarine-shell-config
+        - taidan
+        - taidan-default-configs
+        - umcli
+        - system76-scheduler
+        # Shell, tooling and a small modern command line
+        - bat
+        - btop
+        - eza
+        - fastfetch
+        - fd-find
+        - fzf
+        - git
+        - micro
+        - ripgrep
+        - starship
+        - zsh
+        - zsh-autosuggestions
+        - zsh-syntax-highlighting
+        - zstd
+        # taidan hard-requires kwriteconfig6 even when it uses gsettings
+        - kf6-kconfig
+        # taidan needs dnf5's copr command
+        - dnf5-plugins
+
+  # Mesa from Terra: the patched Open Gaming Collective build, replacing the
+  # stock Fedora Mesa shipped by the base image.
+  - type: dnf
+    replace:
+      - from-repo: terra-mesa
+        skip-unavailable: true
+        packages:
+          - mesa-dri-drivers
+          - mesa-libEGL
+          - mesa-libGL
+          - mesa-libgbm
+          - mesa-libglapi
+          - mesa-vulkan-drivers
+
+  # RPM Fusion codecs replace Fedora's -free variants.
+  - type: dnf
+    install:
+      allow-erasing: true
+      skip-unavailable: true
+      packages:
+        - ffmpeg
+        - gstreamer1-plugins-bad-freeworld
+        - gstreamer1-plugins-ugly
+
+  # The apps Ultramarine moved to Flatpak. Edition-specific apps are added by
+  # the recipes themselves.
+  - type: default-flatpaks
+    configurations:
+      - notify: true
+        scope: system
+        install:
+          - org.mozilla.firefox
+          - io.missioncenter.MissionCenter
+
+  # Branding, the command line defaults, and the dnf repo definitions. This
+  # runs last so our logo and /etc files win over anything a package installs.
+  - type: files
+    files:
+      - source: system
+        destination: /

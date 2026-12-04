@@ -1,0 +1,56 @@
+# Aquamarine Linux repositories.
+#
+# Terra (Fyra Labs) and Ultramarine provide the packages Ultramarine ships.
+# RPM Fusion is enabled by the recipe's dnf module (repos.nonfree: rpmfusion).
+# Keys are imported by the recipe's dnf repos.keys list, so no gpgkey= lines are
+# needed here; $releasever resolves to the base image's Fedora version (44).
+
+[aquamarine-terra]
+name=Terra $releasever
+baseurl=https://repos.fyralabs.com/terra$releasever/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=0
+metadata_expire=6h
+countme=1
+priority=80
+
+[aquamarine-terra-mesa]
+name=Terra $releasever (Mesa)
+baseurl=https://repos.fyralabs.com/terra$releasever-mesa/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=0
+metadata_expire=6h
+countme=1
+priority=80
+
+[aquamarine-terra-nvidia]
+name=Terra $releasever (NVIDIA)
+baseurl=https://repos.fyralabs.com/terra$releasever-nvidia/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=0
+metadata_expire=6h
+countme=1
+priority=80
+
+[aquamarine-terra-extras]
+name=Terra $releasever (Extras)
+baseurl=https://repos.fyralabs.com/terra$releasever-extras/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=0
+metadata_expire=6h
+countme=1
+priority=150
+
+[aquamarine-ultramarine]
+name=Ultramarine $releasever
+baseurl=https://repos.fyralabs.com/um$releasever/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=0
+metadata_expire=6h
+countme=1
+priority=70

@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+name: aquamarine-plasma-nvidia-580
+description: Aquamarine Linux Plasma edition with the NVIDIA 580 driver for Maxwell, Pascal, Volta, Turing and Ada cards.
+
+base-image: ghcr.io/blue-build/base-images/fedora-kinoite-nvidia
+image-version: 44
+
+modules:
+  - from-file: common.yml
+
+  - type: dnf
+    install:
+      skip-unavailable: true
+      packages:
+        - ultramarine-backgrounds-kde
+        - ultramarine-plasma-theme
+        - kwin-system76-scheduler-integration
+    remove:
+      packages:
+        - firefox
+        - firefox-langpacks
+
+  - type: files
+    files:
+      - source: plasma
+        destination: /
+
+  - type: default-flatpaks
+    configurations:
+      - notify: true
+        scope: system
+        install:
+          - org.kde.haruna
+
+  - type: signing

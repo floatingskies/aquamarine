@@ -1,0 +1,47 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+name: aquamarine
+description: Aquamarine Linux — Ultramarine Linux's packages and defaults on an immutable Fedora Atomic GNOME base.
+
+base-image: ghcr.io/blue-build/base-images/fedora-silverblue
+image-version: 44
+
+modules:
+  - from-file: common.yml
+
+  # Ultramarine's GNOME look: wallpapers, app indicators and shell extensions.
+  - type: dnf
+    install:
+      skip-unavailable: true
+      packages:
+        - ultramarine-backgrounds-gnome
+        - gnome-shell-extension-appindicator
+        - gnome-shell-extension-appmenu-is-back
+        - gnome-shell-extension-grand-theft-focus
+        - gnome-shell-extension-battery_time
+    remove:
+      packages:
+        - firefox
+        - firefox-langpacks
+
+  - type: files
+    files:
+      - source: gnome
+        destination: /
+
+  # Compile the gschema overrides we just copied.
+  - type: script
+    snippets:
+      - glib-compile-schemas /usr/share/glib-2.0/schemas
+
+  - type: default-flatpaks
+    configurations:
+      - notify: true
+        scope: system
+        install:
+          - org.gnome.Papers
+          - org.gnome.Showtime
+          - org.gnome.Decibels
+          - com.mattjakeman.ExtensionManager
+
+  - type: signing

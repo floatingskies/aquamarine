@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   bluebuild:
-    name: Build Custom Image
+    name: Build Aquamarine (${{ matrix.recipe }})
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -26,8 +26,16 @@ jobs:
       fail-fast: false # stop GH from cancelling all matrix builds if one fails
       matrix:
         recipe:
-          # !! Add your recipes here
-          - recipe.yml
+          # GNOME
+          - aquamarine.yml
+          - aquamarine-nvidia.yml
+          - aquamarine-nvidia-580.yml
+          # KDE Plasma
+          - aquamarine-plasma.yml
+          - aquamarine-plasma-nvidia.yml
+          - aquamarine-plasma-nvidia-580.yml
+          # XFCE (Vauxite base)
+          - aquamarine-xfce.yml
     steps:
       # the build is fully handled by the reusable github action
       - name: Build Custom Image
