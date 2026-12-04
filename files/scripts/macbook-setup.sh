@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 set -euo pipefail
 
-# MacBook Air (2012-2017) support on top of the regular Aquamarine image.
+# MacBook Air (2012-2017) support on top of the regular Seashell image.
 #
 # Already in the kernel and working out of the box: applesmc (fans, keyboard
 # backlight, sensors), bcm5974 (trackpad) and snd_hda_intel (speakers and the
@@ -27,15 +27,18 @@ fi
 kernel_version="$(printf '%s\n' "${kernels[@]##*/}" | sort -V | tail -1)"
 
 # The modules are compiled against the headers of the kernel that ships in the
-# image, so the tooling has to be there before the akmods arrive.
-# kernel-devel-matched brings the devel package for the newest kernel, which is
-# the one the akmod is built against. dracut runs the zstd CLI, and the CLI
-# refuses to run when it and libzstd are different versions: the base image
-# pins the CLI while the updates move libzstd and libzstd-devel ahead of it, so
-# line the library up with the CLI before anything builds an initramfs.
+# image, so the tooling has to be there before the akmods arrive. The versioned
+# kernel-devel keeps the headers of that kernel: the plain kernel-devel and
+# kernel-devel-matched follow the newest kernel in the repositories, which is not
+# the one the image boots. dracut runs the zstd CLI, and the CLI refuses to run
+# when it and libzstd are different versions, so line the library up with the
+# CLI before anything builds an initramfs.
 zstd_version="$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' zstd | tail -1)"
 dnf install -y --allow-downgrade "libzstd-${zstd_version}" "libzstd-devel-${zstd_version}"
-dnf install -y akmods kmodtool kernel-devel-matched
+dnf install -y akmods kmodtool
+for kernel in "${kernels[@]}"; do
+    dnf install -y "kernel-devel-${kernel##*/}"
+done
 
 # bootc images carry OSTREE_VERSION in /etc/os-release, which makes the akmod
 # %post build the module through akmodsbuild as root. akmodsbuild refuses to run
@@ -47,7 +50,7 @@ if [[ -n "${OSTREE_VERSION_LINE}" ]]; then
     sed -i '/^OSTREE_VERSION=/d' /etc/os-release
 fi
 
-# Aquamarine enables the full RPM Fusion set itself, so akmod-wl resolves; the
+# Seashell enables the full RPM Fusion set itself, so akmod-wl resolves; the
 # release packages are only a fallback for a base that has Fusion disabled.
 if ! dnf install -y akmod-wl; then
     dnf install -y \
@@ -99,13 +102,13 @@ rm -rf /run/akmods
 
 # applesmc and bcm5974 drive the fans, the backlight and the trackpad; loading
 # them explicitly keeps the machine quiet and usable even when udev misses them.
-cat >/etc/modules-load.d/aquamarine-macbook.conf <<'EOF'
+cat >/etc/modules-load.d/seashell-macbook.conf <<'EOF'
 applesmc
 bcm5974
 EOF
 
 # The codec clicks and pops on these machines when it is power saved.
-cat >/etc/modprobe.d/aquamarine-macbook.conf <<'EOF'
+cat >/etc/modprobe.d/seashell-macbook.conf <<'EOF'
 options snd_hda_intel power_save=0
 EOF
 
@@ -114,7 +117,7 @@ EOF
 # on rpm-ostree based images the same arguments have to be added once with
 # `rpm-ostree kargs --append=i915.enable_psr=0 --append=mem_sleep_default=deep`.
 mkdir -p /usr/lib/bootc/kargs.d
-cat >/usr/lib/bootc/kargs.d/70-aquamarine-macbook.toml <<'EOF'
+cat >/usr/lib/bootc/kargs.d/70-seashell-macbook.toml <<'EOF'
 kargs = ["i915.enable_psr=0", "mem_sleep_default=deep"]
 EOF
 
