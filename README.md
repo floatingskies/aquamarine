@@ -120,6 +120,9 @@ cosign verify --key cosign.pub ghcr.io/floatingskies/seashell:latest
 
 ## Notes
 
+- Report a vulnerability through the private advisory form described in
+  [SECURITY.md](SECURITY.md); actions are pinned to SHAs and the workflow token
+  is read-only, so a compromised tag cannot change what a workflow runs.
 - NVIDIA variants are not provided for the XFCE edition; Vauxite ships Mesa only.
 - The MacBook variants are amd64-only builds for the MacBook Air (2012–2017):
   they add the Broadcom Wi-Fi and FaceTime HD camera akmods from RPM Fusion and

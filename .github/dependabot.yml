@@ -1,6 +1,21 @@
 version: 2
 updates:
+  # The workflows pin every action to a commit SHA, so an update has to come
+  # through a pull request and move the SHA with the version comment.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
+    labels:
+      - "dependencies"
+    groups:
+      # One pull request for all the action bumps: the image build matrix runs
+      # nine builds per commit, so separate bump commits would rebuild the whole
+      # matrix once per action.
+      github-actions:
+        patterns:
+          - "*"
