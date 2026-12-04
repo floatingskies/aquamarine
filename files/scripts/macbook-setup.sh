@@ -13,9 +13,23 @@ set -euo pipefail
 
 FEDORA_VERSION="$(rpm -E %fedora)"
 
+shopt -s nullglob
+kernels=(/usr/lib/modules/*)
+shopt -u nullglob
+if (( ${#kernels[@]} == 0 )); then
+    echo "error: no kernel found under /usr/lib/modules" >&2
+    exit 1
+fi
+
 # The modules are compiled against the headers of the kernel that ships in the
-# image, so the tooling has to be there before the akmods arrive.
-dnf install -y akmods kmodtool kernel-devel-matched
+# image, so the tooling has to be there before the akmods arrive. Use the
+# versioned kernel-devel rather than kernel-devel-matched: the matched package
+# follows the newest kernel in the repositories, which installs a second kernel
+# and its initramfs into an immutable image.
+dnf install -y akmods kmodtool
+for kernel in "${kernels[@]}"; do
+    dnf install -y "kernel-devel-${kernel##*/}"
+done
 
 # bootc images carry OSTREE_VERSION in /etc/os-release, which makes the akmod
 # %post build the module through akmodsbuild as root. akmodsbuild refuses to run
@@ -49,13 +63,6 @@ fi
 # the shipped kernel now. akmods (unlike the %post scriptlet) drops to the
 # akmods user for the compile and installs the resulting kmod rpm.
 mkdir -p /run/akmods /var/log/akmods
-shopt -s nullglob
-kernels=(/usr/lib/modules/*)
-shopt -u nullglob
-if (( ${#kernels[@]} == 0 )); then
-    echo "error: no kernel found under /usr/lib/modules" >&2
-    exit 1
-fi
 for kernel in "${kernels[@]}"; do
     kernel_version="$(basename "$kernel")"
     akmods --force --kernels "${kernel_version}" --kmod wl
