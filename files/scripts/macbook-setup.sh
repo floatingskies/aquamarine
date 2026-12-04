@@ -8,8 +8,8 @@ set -euo pipefail
 # headphone jack). What is missing is the Broadcom BCM4322/BCM4360 Wi-Fi card
 # and the FaceTime HD camera, which only live in RPM Fusion.
 #
-# The approach is Floatblue's macbook-setup.sh: build the akmods for the kernel
-# that ships in the image, and make the modules load at boot.
+# The approach is Floatblue's macbook-setup.sh: build the akmod for the kernel
+# the image boots with, and make the modules load at boot.
 
 FEDORA_VERSION="$(rpm -E %fedora)"
 
@@ -21,15 +21,16 @@ if (( ${#kernels[@]} == 0 )); then
     exit 1
 fi
 
+# Build for the newest kernel only: that is the one bootc boots, and RPM
+# Fusion's akmod targets it, while the kernel the base image ships one release
+# behind is no longer supported by the current driver source.
+kernel_version="$(printf '%s\n' "${kernels[@]##*/}" | sort -V | tail -1)"
+
 # The modules are compiled against the headers of the kernel that ships in the
-# image, so the tooling has to be there before the akmods arrive. Use the
-# versioned kernel-devel rather than kernel-devel-matched: the matched package
-# follows the newest kernel in the repositories, which installs a second kernel
-# and its initramfs into an immutable image.
-dnf install -y akmods kmodtool
-for kernel in "${kernels[@]}"; do
-    dnf install -y "kernel-devel-${kernel##*/}"
-done
+# image, so the tooling has to be there before the akmods arrive.
+# kernel-devel-matched brings the devel package for the newest kernel, which is
+# the one the akmod is built against.
+dnf install -y akmods kmodtool kernel-devel-matched
 
 # bootc images carry OSTREE_VERSION in /etc/os-release, which makes the akmod
 # %post build the module through akmodsbuild as root. akmodsbuild refuses to run
@@ -63,12 +64,32 @@ fi
 # the shipped kernel now. akmods (unlike the %post scriptlet) drops to the
 # akmods user for the compile and installs the resulting kmod rpm.
 mkdir -p /run/akmods /var/log/akmods
-for kernel in "${kernels[@]}"; do
-    kernel_version="$(basename "$kernel")"
-    akmods --force --kernels "${kernel_version}" --kmod wl
-    akmods --force --kernels "${kernel_version}" --kmod facetimehd ||
-        echo "warning: could not build the FaceTime HD camera driver for ${kernel_version}"
-done
+
+# A failed akmod build only says "see ...failed.log" and exits, which hides the
+# compiler error in CI. Print the log before giving up so the error is in the
+# build output.
+show_akmod_failure() {
+    local kmod=$1
+    local log
+    shopt -s nullglob
+    for log in /var/cache/akmods/"${kmod}"/*.failed.log; do
+        echo "----- ${log} -----"
+        cat "${log}"
+        echo "----- end of ${log} -----"
+    done
+    shopt -u nullglob
+}
+
+if ! akmods --force --kernels "${kernel_version}" --kmod wl; then
+    show_akmod_failure wl
+    echo "error: could not build the Broadcom Wi-Fi driver for ${kernel_version}" >&2
+    exit 1
+fi
+
+if ! akmods --force --kernels "${kernel_version}" --kmod facetimehd; then
+    show_akmod_failure facetimehd
+    echo "warning: could not build the FaceTime HD camera driver for ${kernel_version}"
+fi
 rm -rf /run/akmods
 
 # applesmc and bcm5974 drive the fans, the backlight and the trackpad; loading
@@ -92,4 +113,4 @@ cat >/usr/lib/bootc/kargs.d/70-aquamarine-macbook.toml <<'EOF'
 kargs = ["i915.enable_psr=0", "mem_sleep_default=deep"]
 EOF
 
-echo "macbook: Broadcom Wi-Fi and FaceTime HD drivers built for ${kernels[*]##*/}"
+echo "macbook: Broadcom Wi-Fi and FaceTime HD drivers built for ${kernel_version}"
