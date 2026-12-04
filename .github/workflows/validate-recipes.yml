@@ -1,0 +1,139 @@
+name: Validate Recipes
+
+on:
+  push:
+    paths:
+      - "recipes/**"
+      - "files/**"
+      - ".github/workflows/validate-recipes.yml"
+  pull_request:
+    paths:
+      - "recipes/**"
+      - "files/**"
+      - ".github/workflows/validate-recipes.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate recipes and shell files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install BlueBuild
+        shell: bash
+        env:
+          BLUEBUILD_CLI_VERSION: v0.9
+        run: |
+          set -euo pipefail
+          installer="ghcr.io/blue-build/cli:${BLUEBUILD_CLI_VERSION}-installer"
+          sudo docker create --name blue-build-installer "$installer"
+          sudo docker cp blue-build-installer:/out/bluebuild /usr/bin/bluebuild
+          sudo docker rm blue-build-installer
+          bluebuild --version
+
+      - name: Validate recipes
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          # common.yml is a shared module fragment, not a standalone recipe, so
+          # only the edition recipes are validated.
+          recipes=(recipes/aquamarine*.yml)
+
+          if (( ${#recipes[@]} == 0 )); then
+            echo "::error::No recipes found"
+            exit 1
+          fi
+
+          for recipe in "${recipes[@]}"; do
+            echo "::group::Validating ${recipe}"
+            attempt=1
+
+            while true; do
+              if output=$(bluebuild validate --all-errors "$recipe" 2>&1); then
+                printf '%s\n' "$output"
+                break
+              fi
+
+              printf '%s\n' "$output"
+
+              if (( attempt >= 3 )); then
+                # schema.blue-build.org is flaky. Do not let an upstream
+                # outage fail the workflow, but keep real recipe errors.
+                if grep -qE 'Failed to (setup validators|get schema from URL|retrieve schema)|operation timed out|error sending request for url \(https://schema\.blue-build\.org' <<<"$output"; then
+                  echo "::warning::Could not reach schema.blue-build.org; skipping recipe validation for this run."
+                  echo "::endgroup::"
+                  exit 0
+                fi
+
+                echo "::error::Validation failed for ${recipe}"
+                exit 1
+              fi
+
+              delay=$(( attempt * 10 ))
+              echo "::warning::Validation attempt ${attempt} failed; retrying in ${delay}s."
+              sleep "$delay"
+              attempt=$(( attempt + 1 ))
+            done
+
+            echo "::endgroup::"
+          done
+
+      - name: Validate shell files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Every shell file that ships goes through bash -n and shellcheck, so
+          # a quoting bug or a broken conditional is caught here instead of at
+          # login. Files are picked by shebang; the profile.d snippets are
+          # sourced, so they have none of their own.
+          mapfile -t shell_files < <(
+            while IFS= read -r -d '' file; do
+              if head -n 1 "$file" | grep -qE '^#!.*(bash|/sh|dash)'; then
+                printf '%s\n' "$file"
+              fi
+            done < <(find files -type f -print0)
+            find files/system/etc/profile.d -type f -name '*.sh' -print
+          )
+
+          for file in "${shell_files[@]}"; do
+            bash -n "$file"
+          done
+
+          # SC2148: sourced snippets have no shebang to declare their shell.
+          shellcheck -S warning -e SC2148 "${shell_files[@]}"
+
+          echo "Shell syntax and shellcheck passed."
+
+      - name: Validate zsh files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # zsh is the default shell, so its startup file needs the same check
+          # bash files get. The parser is small; if the runner cannot install it
+          # the step warns instead of failing.
+          if ! command -v zsh >/dev/null 2>&1; then
+            if ! sudo apt-get install -y -qq --no-install-recommends zsh >/dev/null 2>&1; then
+              echo "::warning::could not install zsh; skipping zsh syntax checks."
+              exit 0
+            fi
+          fi
+
+          while IFS= read -r -d '' file; do
+            zsh -n "$file"
+          done < <(find files -type f \( -name '.zshrc' -o -name '*.zsh' \) -print0)
+
+          echo "zsh syntax passed."

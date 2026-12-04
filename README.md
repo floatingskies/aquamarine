@@ -76,8 +76,9 @@ Ada.
 ## Verification
 
 The images are signed with [Sigstore](https://www.sigstore.dev/)'s
-[cosign](https://github.com/sigstore/cosign). After replacing `cosign.pub` with
-your own build key, verify a published image with:
+[cosign](https://github.com/sigstore/cosign). `cosign.pub` holds the public key
+of the build key; the private key exists only as the `SIGNING_SECRET` repository
+secret. Verify a published image with:
 
 ```bash
 cosign verify --key cosign.pub ghcr.io/floatingskies/aquamarine:latest
@@ -105,9 +106,11 @@ bluebuild validate recipes/aquamarine.yml
 
 The [build workflow](.github/workflows/build.yml) builds every recipe in the
 matrix daily and on push, and signs the images with the `SIGNING_SECRET`
-repository secret. To build ISOs, see the
-[BlueBuild ISO guide](https://bluebuild.org/how-to/generate-iso/); these ISOs are
-too large to publish on GitHub releases for free.
+repository secret; [validate-recipes.yml](.github/workflows/validate-recipes.yml)
+checks the recipes and the shell files on every change. Live ISOs are built on
+demand by [build-iso.yml](.github/workflows/build-iso.yml) and published as
+GitHub release assets, compressed and split into parts when one asset would
+exceed GitHub's 2 GB limit.
 
 ## Layout
 

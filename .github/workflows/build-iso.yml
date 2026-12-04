@@ -1,0 +1,180 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Build Live ISOs
+
+# One workflow run produces a live ISO for every edition and attaches them to a
+# single GitHub release, so a reader lands on a page with a file to download
+# instead of an artifact that expires after a week. The release is named from
+# the facts that identify an ISO: the Fedora release inside it, the image build
+# number and the day it was built.
+#
+# Naming is `<fedora>-<build>-<day>` in the tag and in the file name, e.g.
+#   tag:  iso-44-12-2026.12.04
+#   file: aquamarine-plasma-44-12-2026.12.04.iso
+on:
+  workflow_dispatch:
+
+env:
+  REPO_OWNER: ${{ github.repository_owner }}
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}-iso
+  cancel-in-progress: true
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: aquamarine
+          - name: aquamarine-nvidia
+          - name: aquamarine-nvidia-580
+          - name: aquamarine-plasma
+          - name: aquamarine-plasma-nvidia
+          - name: aquamarine-plasma-nvidia-580
+          - name: aquamarine-xfce
+    steps:
+      - name: Free Disk Space (Ubuntu)
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
+        with:
+          tool-cache: true
+
+      - name: Checkout Repo
+        uses: actions/checkout@v7
+
+      # The image registry name must be lower-case, but GitHub usernames can be
+      # capitalized.
+      - name: Get lower-case equivalent of the repository owner's username
+        id: repo_owner_case
+        run: echo "lowercase=${REPO_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Name the ISO and its release
+        id: name
+        run: |
+          set -euo pipefail
+          # The images are pinned to one Fedora release; read it from the
+          # os-release this repository ships instead of guessing.
+          fedora="$(sed -n 's/^VERSION_ID="\{0,1\}\([0-9][0-9]*\)"\{0,1\}$/\1/p' files/system/usr/lib/os-release)"
+          if [[ -z "$fedora" ]]; then
+            echo "error: could not read VERSION_ID from files/system/usr/lib/os-release" >&2
+            exit 1
+          fi
+          day="$(date -u +%Y.%m.%d)"
+          build="${{ github.run_number }}"
+          {
+            echo "fedora=$fedora"
+            echo "day=$day"
+            echo "build=$build"
+            echo "release=iso-${fedora}-${build}-${day}"
+            echo "title=Aquamarine ISOs — Fedora ${fedora}, build ${build}, ${day}"
+            echo "iso=${{ matrix.name }}-${fedora}-${build}-${day}.iso"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR for the image pull
+        run: echo "${{ github.token }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build ISO
+        # Pin to the exact revamp-pr commit (7737f47) for reproducible ISO
+        # builds instead of following the moving branch.
+        uses: Zeglius/titanoboa@7737f4748458252ac827dca14b3d6dd09298472a
+        id: build
+        with:
+          image-ref: ghcr.io/${{ steps.repo_owner_case.outputs.lowercase }}/${{ matrix.name }}:latest
+          iso-dest: ${{ github.workspace }}/${{ steps.name.outputs.iso }}
+
+      - name: Show disk space
+        if: always()
+        run: sudo df -h
+
+      - name: Move the ISO to the upload directory
+        id: upload-directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          ISO_UPLOAD_DIR=${{ github.workspace }}/upload
+          ISO_PATH=${{ steps.build.outputs.iso-dest }}
+          ISO_NAME=$(basename "${ISO_PATH}")
+
+          mkdir -p "${ISO_UPLOAD_DIR}"
+          mv "${ISO_PATH}" "${ISO_UPLOAD_DIR}"
+          cd "${ISO_UPLOAD_DIR}"
+          sha256sum "${ISO_NAME}" | tee "${ISO_NAME}-CHECKSUM"
+
+          # GitHub rejects a release asset of 2 GB or more, and a live ISO can
+          # be bigger than that. Compress it; if the compressed file is still
+          # too large, split it into parts that each fit, and say how to put it
+          # back together.
+          LIMIT=2000000000
+          PART=1800000000
+          if [[ $(stat -c%s "${ISO_NAME}") -ge ${LIMIT} ]]; then
+              zstd -T0 -19 --rm "${ISO_NAME}" -o "${ISO_NAME}.zst"
+              ISO_NAME="${ISO_NAME}.zst"
+              sha256sum "${ISO_NAME}" | tee "${ISO_NAME}-CHECKSUM"
+              if [[ $(stat -c%s "${ISO_NAME}") -ge ${PART} ]]; then
+                  split -b 1800M -d -a 2 "${ISO_NAME}" "${ISO_NAME}.part-"
+                  rm -f "${ISO_NAME}"
+                  {
+                      echo "This ISO was larger than one GitHub release asset, so it ships in parts."
+                      echo "Reassemble it with:"
+                      echo "  cat ${ISO_NAME}.part-* > ${ISO_NAME}"
+                      echo "  zstd -d ${ISO_NAME}"
+                      echo "  sha256sum -c ${ISO_NAME}-CHECKSUM"
+                  } > "${ISO_NAME}-PARTS.txt"
+                  sha256sum "${ISO_NAME}".part-* | tee "${ISO_NAME}-PARTS-CHECKSUM"
+              fi
+          fi
+          echo "iso-upload-dir=${ISO_UPLOAD_DIR}" >> "$GITHUB_OUTPUT"
+
+      # Every edition job shares one release. Each one creates it if it is not
+      # there yet — losing that race is expected and harmless — then uploads its
+      # own ISO into it.
+      - name: Publish the ISO in a GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${{ steps.name.outputs.release }}"
+          notes="$(cat <<EOF
+          Live installer ISOs for the Aquamarine editions, built from the images
+          published on the same day. Each file is named after the Fedora release
+          inside it, the image build number and the day it was built.
+
+          ${{ matrix.name }}: ghcr.io/${{ steps.repo_owner_case.outputs.lowercase }}/${{ matrix.name }}:latest
+
+          Check a download with: sha256sum -c <file>-CHECKSUM
+          Write the ISO to a USB stick with Fedora Media Writer, or boot it in a VM.
+          Already on Fedora Atomic? sudo bootc switch ghcr.io/${{ steps.repo_owner_case.outputs.lowercase }}/${{ matrix.name }}:latest
+          EOF
+          )"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
+              --title "${{ steps.name.outputs.title }}" \
+              --notes "$notes" || true
+          fi
+          for attempt in 1 2 3 4 5; do
+            if gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber \
+              "${{ github.workspace }}/upload/"*; then
+              echo "published ${{ steps.name.outputs.iso }} in $tag"
+              exit 0
+            fi
+            echo "release $tag not ready yet (attempt $attempt); retrying in 10s"
+            sleep 10
+          done
+          echo "error: could not upload the ISO to release $tag" >&2
+          exit 1
+
+      - name: Keep the ISO as a job artifact as well
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.name.outputs.iso }}
+          path: ${{ github.workspace }}/upload
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+          overwrite: true
