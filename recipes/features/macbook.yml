@@ -4,7 +4,7 @@
 # macbook-setup.sh builds the Broadcom Wi-Fi module and, when RPM Fusion has it
 # for the release, the FaceTime HD camera module, against the kernel the image
 # ships. The initramfs is regenerated afterwards so the modules and the
-# Aquamarine boot branding are in it.
+# Seashell boot branding are in it.
 modules:
   - type: script
     scripts:

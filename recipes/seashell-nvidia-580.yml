@@ -1,7 +1,7 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
-name: aquamarine-nvidia-580
-description: Aquamarine Linux GNOME edition with the NVIDIA 580 driver for Maxwell, Pascal, Volta, Turing and Ada cards.
+name: seashell-nvidia-580
+description: Seashell Linux GNOME edition with the NVIDIA 580 driver for Maxwell, Pascal, Volta, Turing and Ada cards.
 
 base-image: ghcr.io/blue-build/base-images/fedora-silverblue-nvidia
 image-version: 44

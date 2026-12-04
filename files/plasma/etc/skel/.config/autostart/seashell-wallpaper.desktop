@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Aquamarine Wallpaper
-Comment=Apply the Aquamarine default wallpaper
-Exec=/usr/libexec/aquamarine-set-plasma-wallpaper
+Name=Seashell Wallpaper
+Comment=Apply the Seashell default wallpaper
+Exec=/usr/libexec/seashell-set-plasma-wallpaper
 Icon=preferences-desktop-wallpaper
 Terminal=false
 NoDisplay=true

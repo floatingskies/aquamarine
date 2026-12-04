@@ -1,4 +1,4 @@
-# Aquamarine Linux shell defaults. Ultramarine's starship prompt, fzf bindings
+# Seashell Linux shell defaults. Ultramarine's starship prompt, fzf bindings
 # and key bindings are appended by ultramarine-shell-config at image build time.
 export EDITOR="${EDITOR:-micro}"
 export VISUAL="${VISUAL:-micro}"

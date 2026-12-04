@@ -1,0 +1,3 @@
+# Ultramarine enables the scheduler when it installs the package; preset it so
+# a reinstall, or a copy layered on top of the image, keeps it enabled.
+enable system76-scheduler.service

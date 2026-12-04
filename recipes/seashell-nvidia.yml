@@ -1,7 +1,7 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
-name: aquamarine-nvidia
-description: Aquamarine Linux GNOME edition with the latest NVIDIA open kernel driver (Turing and newer).
+name: seashell-nvidia
+description: Seashell Linux GNOME edition with the latest NVIDIA open kernel driver (Turing and newer).
 
 base-image: ghcr.io/blue-build/base-images/fedora-silverblue-nvidia-open
 image-version: 44

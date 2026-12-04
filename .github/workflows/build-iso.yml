@@ -9,7 +9,7 @@ name: Build Live ISOs
 #
 # Naming is `<fedora>-<build>-<day>` in the tag and in the file name, e.g.
 #   tag:  iso-44-12-2026.12.04
-#   file: aquamarine-plasma-44-12-2026.12.04.iso
+#   file: seashell-plasma-44-12-2026.12.04.iso
 on:
   workflow_dispatch:
 
@@ -32,15 +32,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: aquamarine
-          - name: aquamarine-nvidia
-          - name: aquamarine-nvidia-580
-          - name: aquamarine-plasma
-          - name: aquamarine-plasma-nvidia
-          - name: aquamarine-plasma-nvidia-580
-          - name: aquamarine-xfce
-          - name: aquamarine-macbook
-          - name: aquamarine-plasma-macbook
+          - name: seashell
+          - name: seashell-nvidia
+          - name: seashell-nvidia-580
+          - name: seashell-plasma
+          - name: seashell-plasma-nvidia
+          - name: seashell-plasma-nvidia-580
+          - name: seashell-xfce
+          - name: seashell-macbook
+          - name: seashell-plasma-macbook
     steps:
       - name: Free Disk Space (Ubuntu)
         uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
@@ -74,7 +74,7 @@ jobs:
             echo "day=$day"
             echo "build=$build"
             echo "release=iso-${fedora}-${build}-${day}"
-            echo "title=Aquamarine ISOs — Fedora ${fedora}, build ${build}, ${day}"
+            echo "title=Seashell ISOs — Fedora ${fedora}, build ${build}, ${day}"
             echo "iso=${{ matrix.name }}-${fedora}-${build}-${day}.iso"
           } >> "$GITHUB_OUTPUT"
 
@@ -143,7 +143,7 @@ jobs:
           set -euo pipefail
           tag="${{ steps.name.outputs.release }}"
           notes="$(cat <<EOF
-          Live installer ISOs for the Aquamarine editions, built from the images
+          Live installer ISOs for the Seashell editions, built from the images
           published on the same day. Each file is named after the Fedora release
           inside it, the image build number and the day it was built.
 

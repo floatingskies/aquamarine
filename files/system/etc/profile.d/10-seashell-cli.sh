@@ -1,4 +1,4 @@
-# Aquamarine Linux command line defaults.
+# Seashell Linux command line defaults.
 # zsh gets the same aliases from /etc/skel/.zshrc and Ultramarine's shell config.
 
 export EDITOR="${EDITOR:-micro}"

@@ -1,0 +1,10 @@
+# Ultramarine's login defaults. Setting the shell here gives every new account
+# zsh from the start: /etc is read-only on an immutable base, so a per-user
+# chsh is the only alternative and it is easy to miss.
+GROUP=100
+HOME=/home
+INACTIVE=-1
+EXPIRE=
+SHELL=/usr/bin/zsh
+SKEL=/etc/skel
+CREATE_MAIL_SPOOL=no

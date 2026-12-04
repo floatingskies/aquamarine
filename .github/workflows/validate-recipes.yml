@@ -49,7 +49,7 @@ jobs:
 
           # common.yml is a shared module fragment, not a standalone recipe, so
           # only the edition recipes are validated.
-          recipes=(recipes/aquamarine*.yml)
+          recipes=(recipes/seashell*.yml)
 
           if (( ${#recipes[@]} == 0 )); then
             echo "::error::No recipes found"

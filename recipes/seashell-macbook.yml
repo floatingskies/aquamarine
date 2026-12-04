@@ -1,7 +1,7 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
-name: aquamarine-macbook
-description: Aquamarine Linux GNOME edition for MacBook Air (2012-2017), with the Broadcom Wi-Fi and FaceTime HD camera drivers from RPM Fusion.
+name: seashell-macbook
+description: Seashell Linux GNOME edition for MacBook Air (2012-2017), with the Broadcom Wi-Fi and FaceTime HD camera drivers from RPM Fusion.
 
 base-image: ghcr.io/blue-build/base-images/fedora-silverblue
 image-version: 44

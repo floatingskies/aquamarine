@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply Aquamarine's default Plasma wallpaper on first login, then step out of
+# Apply Seashell's default Plasma wallpaper on first login, then step out of
 # the way. Ultramarine's backgrounds package installs wallpapers under
 # /usr/share/wallpapers/<Name>/.
 set -euo pipefail
@@ -20,4 +20,4 @@ if [[ -n "$wallpaper" ]] && command -v plasma-apply-wallpaperimage >/dev/null 2>
     plasma-apply-wallpaperimage "$wallpaper" || true
 fi
 
-rm -f "$HOME/.config/autostart/aquamarine-wallpaper.desktop"
+rm -f "$HOME/.config/autostart/seashell-wallpaper.desktop"

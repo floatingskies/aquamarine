@@ -1,7 +1,5 @@
----
-# Modules shared by every Aquamarine edition.
-#
-# Aquamarine takes Ultramarine Linux's packages and defaults (Terra, RPM Fusion,
+# Seashell
+# Seashell takes Ultramarine Linux's packages and defaults (Terra, RPM Fusion,
 # wallpapers, zsh, KDE configs, Taidan, umcli) and applies them on top of an
 # immutable Fedora Atomic base built with BlueBuild.
 #
@@ -14,7 +12,7 @@ modules:
   - type: dnf
     repos:
       files:
-        - aquamarine.repo
+        - seashell.repo
       keys:
         - https://repos.fyralabs.com/terra44/key.asc
         - https://repos.fyralabs.com/terra44-mesa/key.asc
@@ -58,9 +56,9 @@ modules:
   # stock Fedora Mesa shipped by the base image.
   - type: dnf
     replace:
-      # The Terra Mesa repository is called aquamarine-terra-mesa in
-      # files/dnf/aquamarine.repo; --from-repo needs that exact repo ID.
-      - from-repo: aquamarine-terra-mesa
+      # The Terra Mesa repository is called seashell-terra-mesa in
+      # files/dnf/seashell.repo; --from-repo needs that exact repo ID.
+      - from-repo: seashell-terra-mesa
         skip-unavailable: true
         packages:
           - mesa-dri-drivers
@@ -119,3 +117,12 @@ modules:
     files:
       - source: system
         destination: /
+
+  # Ultramarine enables the scheduler in its installer, which an image build
+  # never runs, so turn it on here. The preset only covers packages installed
+  # after it lands, and this one arrives earlier in the build.
+  - type: script
+    snippets:
+      - >-
+        if [ -f /usr/lib/systemd/system/system76-scheduler.service ]; then
+        systemctl enable system76-scheduler.service; fi

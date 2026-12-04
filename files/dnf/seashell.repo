@@ -1,4 +1,4 @@
-# Aquamarine Linux repositories.
+# Seashell Linux repositories.
 #
 # Terra (Fyra Labs) and Ultramarine provide the packages Ultramarine ships.
 # RPM Fusion is enabled by the recipe's dnf module (repos.nonfree: rpmfusion).
@@ -13,7 +13,7 @@
 # the image, where its scriptlets cannot generate an initramfs and leave the
 # kernel without modules.dep. Fedora's akmods is used instead.
 
-[aquamarine-terra]
+[seashell-terra]
 name=Terra $releasever
 baseurl=https://repos.fyralabs.com/terra$releasever/
 enabled=1
@@ -24,7 +24,7 @@ countme=1
 priority=80
 excludepkgs=akmod-wl,broadcom-wl,akmods,kernel-surface*
 
-[aquamarine-terra-mesa]
+[seashell-terra-mesa]
 name=Terra $releasever (Mesa)
 baseurl=https://repos.fyralabs.com/terra$releasever-mesa/
 enabled=1
@@ -35,7 +35,7 @@ countme=1
 priority=80
 excludepkgs=akmod-wl,broadcom-wl,akmods,kernel-surface*
 
-[aquamarine-terra-nvidia]
+[seashell-terra-nvidia]
 name=Terra $releasever (NVIDIA)
 baseurl=https://repos.fyralabs.com/terra$releasever-nvidia/
 enabled=1
@@ -46,7 +46,7 @@ countme=1
 priority=80
 excludepkgs=akmod-wl,broadcom-wl,akmods,kernel-surface*
 
-[aquamarine-terra-extras]
+[seashell-terra-extras]
 name=Terra $releasever (Extras)
 baseurl=https://repos.fyralabs.com/terra$releasever-extras/
 enabled=1
@@ -57,7 +57,7 @@ countme=1
 priority=150
 excludepkgs=akmod-wl,broadcom-wl,akmods,kernel-surface*
 
-[aquamarine-ultramarine]
+[seashell-ultramarine]
 name=Ultramarine $releasever
 baseurl=https://repos.fyralabs.com/um$releasever/
 enabled=1

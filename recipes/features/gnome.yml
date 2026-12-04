@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://schema.blue-build.org/module-stage-list-v1.json
-# The GNOME half shared by every Aquamarine GNOME image (plain, NVIDIA and
+# The GNOME half shared by every Seashell GNOME image (plain, NVIDIA and
 # MacBook): Ultramarine's wallpapers and shell extensions, the gschema
 # overrides in files/gnome, and the GNOME apps Ultramarine ships as Flatpaks.
 modules:

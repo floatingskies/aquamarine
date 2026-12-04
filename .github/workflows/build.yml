@@ -1,4 +1,4 @@
-name: Aquamarine Image Builds
+name: Seashell Image Builds
 
 on:
   schedule:
@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   image-builds:
-    name: Build Aquamarine (${{ matrix.recipe }})
+    name: Build Seashell (${{ matrix.recipe }})
     # Dependabot pull requests get no repository secrets, so the build cannot
     # sign and always fails there; the bump is still checked by its own
     # workflow run on the branch's push.
@@ -38,18 +38,18 @@ jobs:
       matrix:
         recipe:
           # GNOME
-          - aquamarine.yml
-          - aquamarine-nvidia.yml
-          - aquamarine-nvidia-580.yml
+          - seashell.yml
+          - seashell-nvidia.yml
+          - seashell-nvidia-580.yml
           # KDE Plasma
-          - aquamarine-plasma.yml
-          - aquamarine-plasma-nvidia.yml
-          - aquamarine-plasma-nvidia-580.yml
+          - seashell-plasma.yml
+          - seashell-plasma-nvidia.yml
+          - seashell-plasma-nvidia-580.yml
           # XFCE (Vauxite base, Mesa only)
-          - aquamarine-xfce.yml
+          - seashell-xfce.yml
           # MacBook Air (2012-2017): GNOME and Plasma only
-          - aquamarine-macbook.yml
-          - aquamarine-plasma-macbook.yml
+          - seashell-macbook.yml
+          - seashell-plasma-macbook.yml
     steps:
       # the build is fully handled by the reusable github action
       - name: Build Custom Image
